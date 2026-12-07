@@ -1,0 +1,74 @@
+import random
+
+# 1. Preparación del juego (Proceso)
+palabras = ["PROGRAMACION", "ALGORITMO", "DIAGRAMA", "LOGICA", "AHORCADO"]
+palabra_secreta = random.choice(palabras)
+vidas = 6
+
+# Inicializar palabra oculta con guiones bajos
+palabra_oculta = []
+for _ in palabra_secreta:
+    palabra_oculta.append("_")
+
+letras_ingresadas = []
+
+print("¡Bienvenido al Juego del Ahorcado!")
+
+# 2. Bucle principal del juego (mientras haya vidas y falten letras)
+while vidas > 0:
+    # Mostrar estado actual (Entrada / Salida)
+    print("\nPalabra:", " ".join(palabra_oculta))
+    print(f"Vidas restantes: {vidas}")
+    print("Letras usadas:", ", ".join(letras_ingresadas) if letras_ingresadas else "Ninguna")
+
+    # Pedir letra al jugador (Entrada / Salida)
+    letra = input("Ingresa una letra (o escribe 'SALIR' para terminar): ").upper().strip()
+
+    # Uso de break para salir anticipadamente si el jugador lo pide
+    if letra == "SALIR":
+        print("Has salido del juego.")
+        break
+
+    # Validar entrada: si no es una sola letra válida, saltamos al siguiente ciclo con continue
+    if len(letra) != 1 or not letra.isalpha():
+        print("Entrada no válida. Por favor, ingresa solo una letra.")
+        continue
+
+    # Decisión: ¿La letra ya fue ingresada?
+    if letra in letras_ingresadas:
+        print(f"Ya ingresaste la letra '{letra}'. Intenta con otra.")
+        continue
+
+    # Registrar la letra ingresada
+    letras_ingresadas.append(letra)
+
+    # Decisión: ¿La letra está en la palabra secreta?
+    if letra in palabra_secreta:
+        print(f"¡Bien! La letra '{letra}' sí está en la palabra.")
+
+        # Revelar la letra en las posiciones correspondientes usando for
+        for indice in range(len(palabra_secreta)):
+            if palabra_secreta[indice] == letra:
+                palabra_oculta[indice] = letra
+
+        # Decisión: ¿La palabra está completa?
+        if "_" not in palabra_oculta:
+            print("\n¡Ganaste! Adivinaste la palabra:", palabra_secreta)
+            break
+    elif letra not in palabra_secreta:
+        # Restar una vida si la letra no está
+        vidas -= 1
+        print(f"La letra '{letra}' no está en la palabra. Pierdes 1 vida.")
+
+        # Decisión: ¿Te quedas sin vidas?
+        if vidas == 0:
+            print("\n¡Perdiste! Te quedaste sin vidas.")
+            print("La palabra secreta era:", palabra_secreta)
+            break
+    else:
+        # Bloque else de respaldo por seguridad
+        continue
+
+else:
+    # Se ejecuta si el bucle while termina de forma natural (por ejemplo, vidas == 0)
+    print("Juego finalizado.")
